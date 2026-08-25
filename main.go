@@ -23,6 +23,7 @@ var (
 	timeAfter    string
 	timeBefore   string
 	logFormat    string
+	jsonOutput   bool
 )
 
 var (
@@ -42,6 +43,7 @@ func init() {
 	flag.StringVar(&timeAfter, "ta", "", "limit the analysis start time, in format of RFC3339 e.g. '2021-11-01T00:00:00+08:00'")
 	flag.StringVar(&timeBefore, "tb", "", "limit the analysis end time, in format of RFC3339 e.g. '2021-11-02T00:00:00+08:00'")
 	flag.StringVar(&logFormat, "lf", "combined", "specify the nginx log format, value should be 'combined' or 'json'")
+	flag.BoolVar(&jsonOutput, "json", false, "output the result in JSON format")
 	flag.Parse()
 	logFiles = flag.Args()
 }
@@ -81,7 +83,7 @@ func main() {
 	}
 
 	p := newLogParser()
-	h := newLogHandler()
+	h := newOutputHandler(newLogHandler())
 	process(logFiles, p, h, since, util)
 }
 
